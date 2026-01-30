@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <h1>📘 Student Task Tracker</h1>
+
+        <div class="task-counter" id="taskCounter">Tasks: 0 (0 completed)</div>
+
+        <div class="input-box">
+            <input type="text" id="taskInput" placeholder="Enter your task here...">
+            <button onclick="addTask()">Add Task</button>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+            <p>No tasks yet. Add one above!</p>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
