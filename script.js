@@ -3,47 +3,90 @@ const taskList = document.getElementById("taskList");
 const taskCounter = document.getElementById("taskCounter");
 const emptyState = document.getElementById("emptyState");
 
-// Load saved tasks
-window.onload = () => {
-    taskList.innerHTML = localStorage.getItem("tasks") || "";
-    updateCounter();
-    toggleEmptyState();
+// Load tasks from backend
+window.onload = async () => {
+    await loadTasks();
 };
 
-function addTask() {
+async function loadTasks() {
+    try {
+        const response = await fetch('/tasks');
+        const tasks = await response.json();
+        displayTasks(tasks);
+    } catch (error) {
+        console.error('Error loading tasks:', error);
+    }
+}
+
+function displayTasks(tasks) {
+    taskList.innerHTML = '';
+    tasks.forEach(task => {
+        const li = document.createElement("li");
+        li.innerHTML = task.title + "<span> ❌</span>";
+        li.dataset.id = task.id;
+        if (task.completed) {
+            li.classList.add("completed");
+        }
+
+        // Mark complete
+        li.onclick = () => {
+            toggleComplete(task.id);
+        };
+
+        // Delete task
+        li.querySelector("span").onclick = (e) => {
+            e.stopPropagation();
+            deleteTask(task.id);
+        };
+
+        taskList.appendChild(li);
+    });
+    updateCounter();
+    toggleEmptyState();
+}
+
+async function addTask() {
     if (taskInput.value.trim() === "") {
         alert("Please enter a task!");
         return;
     }
 
-    const li = document.createElement("li");
-    li.innerHTML = taskInput.value + "<span> ❌</span>";
-
-    // Mark complete
-    li.onclick = () => {
-        li.classList.toggle("completed");
-        saveTasks();
-        updateCounter();
-    };
-
-    // Delete task
-    li.querySelector("span").onclick = (e) => {
-        e.stopPropagation();
-        li.remove();
-        saveTasks();
-        updateCounter();
-        toggleEmptyState();
-    };
-
-    taskList.appendChild(li);
-    taskInput.value = "";
-    saveTasks();
-    updateCounter();
-    toggleEmptyState();
+    try {
+        const response = await fetch('/tasks', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ title: taskInput.value.trim() })
+        });
+        const newTask = await response.json();
+        taskInput.value = "";
+        await loadTasks(); // Reload to show new task
+    } catch (error) {
+        console.error('Error adding task:', error);
+    }
 }
 
-function saveTasks() {
-    localStorage.setItem("tasks", taskList.innerHTML);
+async function toggleComplete(id) {
+    try {
+        await fetch(`/tasks/${id}`, {
+            method: 'PUT'
+        });
+        await loadTasks(); // Reload to update
+    } catch (error) {
+        console.error('Error completing task:', error);
+    }
+}
+
+async function deleteTask(id) {
+    try {
+        await fetch(`/tasks/${id}`, {
+            method: 'DELETE'
+        });
+        await loadTasks(); // Reload to update
+    } catch (error) {
+        console.error('Error deleting task:', error);
+    }
 }
 
 function updateCounter() {
